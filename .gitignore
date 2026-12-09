@@ -514,3 +514,4 @@ fabric.properties
 !/gradle/wrapper/gradle-wrapper.jar
 
 # End of https://www.toptal.com/developers/gitignore/api/flutter,macos,dart,windows,python,jupyternotebooks,visualstudiocode,android,androidstudio
+*.joblib
