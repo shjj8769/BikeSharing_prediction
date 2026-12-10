@@ -1,0 +1,117 @@
+{
+  "원본": "Full-Stack/MachineLearning",
+  "설명": "모델 엔진·Strict 모델을 노트북 정의에서 추출. 이용자 정보 제외. 기존 운영 결과·모델 파일 보존.",
+  "파일": [
+    {
+      "파일": "1152_예측학습\\학습용_2023_2024_날씨.csv",
+      "bytes": 5656117,
+      "sha256": "abfca7c38ee259b9551985a5e66ef03e32e312c08c21142d00274010dc40ceb7"
+    },
+    {
+      "파일": "1152_예측학습\\평가용_2025_날씨.csv",
+      "bytes": 3021367,
+      "sha256": "83f45b5d7084b11e32fab06c710a950031d3de689ccf791c989ce52e84e9f3bc"
+    },
+    {
+      "파일": "1152_예측학습\\공휴일제외\\평가용_2026_날씨_공휴일제외.csv",
+      "bytes": 14609,
+      "sha256": "32af2b71a62f1cc0e90c426fa0ca50b8e2b3050e962ded3bf6dc7cea88c27ef0"
+    },
+    {
+      "파일": "강수량\\202206 202512 시간별 강우량.csv",
+      "bytes": 1732388,
+      "sha256": "e5f01d4d1bfce77d29b9bed45d732b6fe236fb4fe6707abb5560f1a03b99c5fb"
+    },
+    {
+      "파일": "강수량\\OBS_AWS_TIM_20261208211055.csv",
+      "bytes": 8513,
+      "sha256": "185103a4f0893e16120dfe09b559163fba247f7a22ecd1ecf91df13ee76d0ccb"
+    },
+    {
+      "파일": "강수량\\SURFACE_AWS_404_HR_2022_2022_2023.csv",
+      "bytes": 411668,
+      "sha256": "da144bf3edccb66afec0cebdd1b5f5063dc517ceba0a618b4d80d1f9d76f9ead"
+    },
+    {
+      "파일": "강수량\\SURFACE_AWS_404_HR_2023_2023_2024.csv",
+      "bytes": 369122,
+      "sha256": "4a9d6280ffb0eca1fde4960d2ccf141a452f390c52a6491dd989f4d8ff43e260"
+    },
+    {
+      "파일": "강수량\\SURFACE_AWS_404_HR_2024_2024_2025.csv",
+      "bytes": 500078,
+      "sha256": "d4c426a38365fda8d8874ac4e42ec1020916be40b4e7321e6f4073060a0e3317"
+    },
+    {
+      "파일": "강수량\\SURFACE_AWS_404_HR_2025_2025_2026.csv",
+      "bytes": 503564,
+      "sha256": "739f5adfeeaeb5257672260363f7961eb8421f685368192d076e0eba3b35ce25"
+    },
+    {
+      "파일": "api\\7stations_recent7days.csv",
+      "bytes": 124686,
+      "sha256": "4fda6206e0cdd04316c4cc49cfa1661c88cb6ed5b5e72fe0abc2b56e9bfa4ec7"
+    },
+    {
+      "파일": "api\\7stations_recent7days2.csv",
+      "bytes": 124689,
+      "sha256": "755aaddba0d53d6f5bb4f7cb440fe11956a82b8cb94583b07e3fbb13e0676e2b"
+    },
+    {
+      "파일": "대여_1152_마곡역_교차로.csv",
+      "행수": 226292,
+      "사용컬럼": [
+        "대여일시",
+        "대여 대여소번호"
+      ]
+    },
+    {
+      "파일": "반납_1152_마곡역_교차로.csv",
+      "행수": 235280,
+      "사용컬럼": [
+        "반납일시",
+        "반납대여소번호"
+      ]
+    },
+    {
+      "파일": "1152_실시간_관측.csv",
+      "bytes": 1269,
+      "sha256": "a4e5bbf3a79755d20921eba0200971b784a028c41763ba6defa925e42f888c5c"
+    },
+    {
+      "파일": "1152_test_날씨_관측.csv",
+      "bytes": 532,
+      "sha256": "9927b6adc224370be53ff73c0858f127ff54b481ad1e2d46b33937195fcbbeca"
+    },
+    {
+      "파일": "1152_test_날씨_예보.csv",
+      "bytes": 152220,
+      "sha256": "9a14daba30cefe4ee42dd2aea19941e2760103605ff6bfa6ccd13dbb57a77682"
+    },
+    {
+      "파일": "예시결과\\최신48시간_예측.csv",
+      "bytes": 10782,
+      "sha256": "f4f82ae70bd5b4a4efb20f7df96b0a0ecb4f3646e244cd110f767db942008402"
+    },
+    {
+      "파일": "예시결과\\현재모델_검증.csv",
+      "bytes": 836,
+      "sha256": "a14fe60f94a89008a51ccca1be8c306b3f6aac07a448980b6e435fd48ad3b499"
+    },
+    {
+      "파일": "예시결과\\실시간_정답비교.csv",
+      "bytes": 7623,
+      "sha256": "129ccf0a70e0b73cedfe140dd2846539ca172e426e63f917d0b2ee5386ef3e04"
+    },
+    {
+      "파일": "예시결과\\2026_1주일_수량_MAE.csv",
+      "bytes": 1241,
+      "sha256": "59ca8b9f0c7633646e5d828fd8aa743cc1bd8243b03eae1219f89e37fd199087"
+    },
+    {
+      "파일": "시간별_통합원천.csv",
+      "bytes": 2740208,
+      "sha256": "4963edaacd6e1bdc07df7c26f05bcf3e989de378e3079dfc8b4e63e62afb84c7"
+    }
+  ]
+}

@@ -13,6 +13,7 @@
 """
 
 import os
+import subprocess
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -25,6 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from station_2728 import router as station_2728_router            # noqa: E402  라우터 파일 최초 작업자 : 신현진
 from station_2728 import start_update as station_2728_update      # noqa: E402  실시간 갱신 최초 작업자 : 신현진
+# 수정일 2026 - 12 - 10 / 수정자 - 남궁인성 (1152 라우터·갱신 연결)
+from station_1152 import router as station_1152_router            # noqa: E402  라우터 파일 최초 작업자 : 남궁인성
+from station_1152 import start_update as station_1152_update      # noqa: E402  실시간 갱신 최초 작업자 : 남궁인성
 from station_5052 import router as station_5052_router, start_update as station_5052_update
 
 
@@ -35,6 +39,7 @@ async def lifespan(app: FastAPI):
     updates = []
     if os.getenv("AUTO_UPDATE", "1") != "0":
         updates.append(station_2728_update())        # 다른 대여소도 갱신이 있으면 여기에 추가
+        updates.append(station_1152_update())
         updates.append(station_5052_update())
     yield
     for p in updates:
@@ -72,6 +77,10 @@ def health() -> dict[str, str]:
 # 라우터 파일 최초 작업자 : 신현진 (station_2728/api.py)
 app.include_router(station_2728_router, prefix="/2728", tags=["2728 마곡나루역 3번 출구"])
 app.include_router(station_5052_router, prefix="/5052", tags=["5052 마곡역 7번 출구"])
+
+# 수정일 2026 - 12 - 10 / 수정자 - 남궁인성 (1152 API를 기존 공통 서버에 연결)
+# 라우터 파일 최초 작업자 : 남궁인성 (station_1152/api.py)
+app.include_router(station_1152_router, prefix="/1152", tags=["1152 마곡역 교차로"])
 
 # 다른 대여소도 같은 방식으로 추가합니다. (station_<번호>/__init__.py 에서 router를 내보내기)
 #   위쪽 import 자리에:  from station_<번호> import router as station_<번호>_router   # 라우터 파일 최초 작업자 : 이름
