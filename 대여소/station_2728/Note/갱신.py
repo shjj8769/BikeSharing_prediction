@@ -43,8 +43,12 @@ def 한번():
     관측 = 날씨_API.관측받기(키, 시작=관측시작, 끝=str(지금))
     관측.to_csv(날씨_API.폴더 / '2728_test_날씨_관측.csv', encoding='utf-8-sig')
     눈 = 관측['적설깊이(cm)'].dropna()
+    # 수정일 2026 - 12 - 10 / 수정자 - 신현진 (예보를 48시간 뒤가 속한 날 23시까지 받기)
+    # 모델이 그날의 시간대 강수 합계(평일 퇴근길 17~19시, 주말 오후 13~18시 등)를 쓰므로,
+    # 마지막 날의 뒷시간 예보가 없으면 그날 전체가 입력에서 빠져 예측이 실패함 (12-10 11시 기준 → 12-12 토요일)
+    예보끝 = (지금 + pd.Timedelta(hours=48)).normalize() + pd.Timedelta(hours=23)
     예보 = 날씨_API.예보받기(키, 발표=str(최근발표(지금)), 처음=지금 + pd.Timedelta(hours=1),
-                         끝=지금 + pd.Timedelta(hours=48), 쌓인눈=눈.iloc[-1] if len(눈) else 0.0)
+                         끝=예보끝, 쌓인눈=눈.iloc[-1] if len(눈) else 0.0)
     예보.to_csv(날씨_API.폴더 / '2728_test_날씨_예보.csv', encoding='utf-8-sig')
     print(f'[날씨] 관측 ~{관측.index[-1]}, 예보 {예보.index[0]} ~ {예보.index[-1]} (빈칸 {int(예보.isna().sum().sum())})', flush=True)
 

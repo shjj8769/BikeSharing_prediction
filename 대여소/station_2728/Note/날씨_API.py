@@ -59,7 +59,8 @@ def 관측받기(인증키, 시작=시작, 끝=끝):
     return w[열순서].round(2)
 
 def 예보받기(인증키, 발표=예보발표, 처음=None, 끝=예보끝, 쌓인눈=0.0):
-    시각들 = pd.date_range(처음 or pd.Timestamp(발표) + pd.Timedelta(hours=1), 끝, freq='h'); 항목 = {'TMP': '기온', 'WSD': '풍속(m/s)', 'REH': '상대습도(%)', 'PCP': '시간강수량(mm)', 'SNO': '새눈'}
+    시각들 = pd.date_range(처음 or pd.Timestamp(발표) + pd.Timedelta(hours=1), 끝, freq='h'); 항목 = {'TMP': '기온', 'WSD': '풍속(m/s)', 'REH': '상대습도(%)', 'PCP': '시간강수량(mm)', 'SNO': '새눈',
+                                                                                     'PTY': '강수형태'}   # 수정일 2026 - 12 - 10 / 수정자 - 신현진 (강수형태 추가)
     def 한칸(tv):
         v = re.findall(r'-?\d+\.\d+', 호출('/cgi-bin/url/nph-dfs_shrt_grd', 인증키, 멈춤=False, tmfc=f'{pd.Timestamp(발표):%Y%m%d%H}', tmef=f'{tv[0]:%Y%m%d%H}', vars=tv[1]))
         if len(v) != 149 * 253: return np.nan
@@ -73,7 +74,11 @@ def 예보받기(인증키, 발표=예보발표, 처음=None, 끝=예보끝, 쌓
         with ThreadPoolExecutor(2) as 일꾼: 받은.update(zip(남은, 일꾼.map(한칸, 남은)))
     값 = [받은[x] for x in 일]
     w = pd.DataFrame({n: pd.Series([x for (t, a), x in zip(일, 값) if a == v], 시각들) for v, n in 항목.items()}); w.index.name = '일시'
-    w['적설깊이(cm)'] = 쌓인눈 + w['새눈'].cumsum()                       # 예보는 1시간에 새로 오는 눈(cm) → 더해서 쌓인 눈(cm)
+    # 수정일 2026 - 12 - 10 / 수정자 - 신현진 (1mm 미만 비를 0mm로 넣던 문제 수정)
+    # 격자 예보의 강수량(PCP)은 1mm 미만이면 0으로 나옴 → 강수형태(PTY)가 비/눈(1 이상)인데 0이면 약한 비 0.5mm로 넣음
+    # (12-10: 강수형태=비, 강수량=0 예보였는데 실제로 01~15시 0.1~1.4mm 비가 옴)
+    w.loc[(w['강수형태'] > 0) & (w['시간강수량(mm)'] == 0), '시간강수량(mm)'] = 0.5
+    w['적설깊이(cm)'] = 쌓인눈 + w['새눈'].cumsum()                      # 예보는 1시간에 새로 오는 눈(cm) → 더해서 쌓인 눈(cm)
     w['체감온도'] = 체감온도(w['기온'], w['풍속(m/s)'], w['상대습도(%)'])
     return w[열순서].round(2)
 
