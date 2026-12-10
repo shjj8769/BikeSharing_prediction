@@ -1,5 +1,5 @@
 # 기상청 API허브에서 날씨를 받아 train과 같은 컬럼·단위의 CSV로 저장
-#   실행:  python 날씨_API.py        (인증키는 같은 폴더의 .env 파일에 적어 둠)
+#   실행:  python 날씨_API.py        (인증키는 대여소/.env 파일에 적어 둠)
 #   ① 지나간 날씨(관측): AWS 시간통계(awsh) + 지상관측 일자료(kma_sfcdd, 적설)     ② 앞으로 48시간(예보): 단기예보(nph-dfs_shrt_grd)
 import os, re, time
 from concurrent.futures import ThreadPoolExecutor
@@ -14,7 +14,7 @@ import requests
 예보끝 = '2026-12-11 23:00'
 서울, 강서 = 108, 404                                  # 관측소 번호 (기온 = 강서, 나머지 = 서울.  train과 같음)
 격자X, 격자Y = 58, 126                                 # 단기예보 격자: 강서구 마곡 근처
-폴더 = Path(__file__).resolve().parent.parent / 'Data'
+폴더 = Path(__file__).resolve().parents[3] / 'Data' / '2728'        # 수정일 2026 - 12 - 09 / 수정자 - 신현진 (데이터 위치 변경: project/Data/2728)
 # ─────────────────────────────────────────────────────
 주소 = 'https://apihub.kma.go.kr/api/typ01'
 열순서 = ['기온', '체감온도', '시간강수량(mm)', '적설깊이(cm)', '풍속(m/s)', '상대습도(%)']       # train과 같은 순서
@@ -77,16 +77,18 @@ def 예보받기(인증키, 발표=예보발표, 처음=None, 끝=예보끝, 쌓
     w['체감온도'] = 체감온도(w['기온'], w['풍속(m/s)'], w['상대습도(%)'])
     return w[열순서].round(2)
 
+# 수정일 2026 - 12 - 09 / 수정자 - 신현진 (.env를 대여소/.env로 옮겨서 위 폴더까지 찾도록 변경)
 def 인증키읽기():
-    파일 = Path(__file__).resolve().parent / '.env'
-    for 줄 in (파일.read_text(encoding='utf-8-sig').splitlines() if 파일.exists() else []):
-        이름, _, 값 = 줄.split(' #')[0].partition('=')                  # 뒤에 적은 # 설명은 무시
-        if 이름.strip() == 'KMA_API_KEY' and 값.strip(): return 값.strip().strip('"')
+    for 폴더 in Path(__file__).resolve().parents[:3]:                  # Note/ → 2728/ → 대여소/ 순서로 .env 찾기
+        파일 = 폴더 / '.env'
+        for 줄 in (파일.read_text(encoding='utf-8-sig').splitlines() if 파일.exists() else []):
+            이름, _, 값 = 줄.split(' #')[0].partition('=')              # 뒤에 적은 # 설명은 무시
+            if 이름.strip() == 'KMA_API_KEY' and 값.strip(): return 값.strip().strip('"')
     return os.environ.get('KMA_API_KEY', '').strip()
 
 if __name__ == '__main__':
     인증키 = 인증키읽기()
-    if not 인증키: raise SystemExit('.env 파일의 KMA_API_KEY= 뒤에 인증키를 붙여넣고 저장해 주세요.')
+    if not 인증키: raise SystemExit('대여소/.env 파일의 KMA_API_KEY= 뒤에 인증키를 붙여넣고 저장해 주세요.')
     def 저장(이름, w):
         파일 = 폴더 / f'2728_test_날씨_{이름}.csv'; w.to_csv(파일, encoding='utf-8-sig')      # 빈칸은 평균으로 채우지 않음
         print(f'[{이름}] {w.index[0]} ~ {w.index[-1]}  {len(w)}시간, 빈칸 {w.isna().sum().to_dict()}\n{w.describe().loc[["min", "mean", "max"]].round(1).to_string()}\n저장: {파일}', flush=True)
