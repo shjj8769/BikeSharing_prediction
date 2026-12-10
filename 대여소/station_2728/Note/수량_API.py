@@ -15,6 +15,7 @@
 """
 
 import os
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -104,7 +105,24 @@ def main():
     합.to_csv(저장파일, index=False, encoding='utf-8-sig')
     없음 = sorted(set(대여소들) - set(d['대여소번호']))
     print(f'[수량] {지금:%Y-%m-%d %H:%M}  {len(d)}개 대여소' + (f' (못 찾음: {없음})' if 없음 else '') + f'  → {저장파일.name} {len(합)}줄')
+    DB저장()
     return 지금.tz_localize(None)
+
+
+# 수정일 2026 - 12 - 10 / 수정자 - 신현진 (통합 DB 수량기록 테이블에도 저장)
+def DB저장():
+    """수량 파일(7일 파일 + 실시간 파일)의 모든 대여소 수량을 DB 수량기록에 넣음. 이미 있는 시각은 수량만 덮어씀.
+    DB가 안 되면(비밀번호 없음, MySQL 꺼짐 등) 알리기만 하고 CSV 흐름은 그대로 진행"""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2]))          # 대여소/db.py
+        import db
+        db.준비()
+        q = pd.concat([pd.read_csv(f) for f in 기존파일들 if f.exists()])
+        q['시각'] = pd.to_datetime(q['일시'].str[:19])
+        q = q.drop_duplicates(['대여소번호', '시각'], keep='last')
+        print(f'[DB] 수량 {db.수량_저장(q)}줄 저장')
+    except Exception as e:
+        print(f'[DB] 수량 저장 못 함 (CSV는 저장됨): {type(e).__name__} {e}')
 
 
 if __name__ == '__main__':

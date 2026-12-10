@@ -32,6 +32,13 @@ def main():
     q = pd.concat([pd.read_csv(f) for f in COUNT_FILES if Path(f).exists()])
     q = q[q["대여소번호"] == 2728]
     s = pd.Series(q["대여가능수량"].to_numpy(float), pd.to_datetime(q["일시"].str[:19]))
+    # 수정일 2026 - 12 - 10 / 수정자 - 신현진 (통합 DB 수량기록의 실제 수량을 먼저 쓰고, DB에 없는 시각만 CSV로 채움)
+    db = DB()
+    if db:
+        try:
+            s = pd.concat([db.수량_읽기(2728), s])
+        except Exception as e:
+            print(f'[DB] 수량 읽기 못 함 → CSV만 사용: {type(e).__name__} {e}')
     s = s[~s.index.duplicated()].sort_index()
     지금 = pd.Timestamp(sys.argv[1]) if len(sys.argv) > 1 else s.index.max()
 
@@ -52,6 +59,23 @@ def main():
     결과 = g['앱예측'](str(지금), [str(임시)])
     결과.to_csv(OUT, index=False, encoding='utf-8-sig')
     print(f'저장: {OUT} (기준 {지금}, {len(결과)}행)')
+    # 수정일 2026 - 12 - 10 / 수정자 - 신현진 (48시간 예측 중 1~4시간 뒤만 DB 수량기록 예측_1h~4h에 저장. 앱은 48시간 CSV 그대로 사용)
+    if db:
+        try:
+            print(f'[DB] 1~4시간 뒤 예측 {db.예측_저장(2728, 결과)}칸 저장')
+        except Exception as e:
+            print(f'[DB] 예측 저장 못 함 (CSV는 저장됨): {type(e).__name__} {e}')
+
+
+def DB():
+    """대여소/db.py 불러오기. 없거나 실패하면 None (CSV만으로 진행)"""
+    try:
+        sys.path.insert(0, str(NOTE.parents[1]))      # 대여소/
+        import db
+        return db
+    except Exception as e:
+        print(f'[DB] 연결 모듈 불러오기 실패 → CSV만 사용: {type(e).__name__} {e}')
+        return None
 
 
 if __name__ == '__main__':
