@@ -1,0 +1,9 @@
+# 작업일 2026-12-10 · 작업자 최현준
+joblib==1.6.0
+lightgbm==4.7.0
+numpy==2.4.1
+pandas==3.0.5
+requests==2.34.2
+scikit-learn==1.9.1
+fastapi==0.141.1
+uvicorn==0.53.0

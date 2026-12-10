@@ -6,8 +6,9 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<!-- 작업일 2026-12-10 · 작업자 최현준 -->
 	<key>CFBundleDisplayName</key>
-	<string>Project</string>
+	<string>따릉it대여?</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

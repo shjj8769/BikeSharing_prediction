@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 작업일 2026-12-10 · 작업자 최현준 -->
     <application
-        android:label="project"
+        android:label="따릉it대여?"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
