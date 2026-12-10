@@ -1,0 +1,182 @@
+﻿file,column,data_type,nullable_in_this_export,description
+stations.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+stations.csv,provider_station_id,str,False,서울시 API 대여소 ID
+stations.csv,station_name,str,False,station_name
+stations.csv,latitude,float64,False,latitude
+stations.csv,longitude,float64,False,longitude
+stations.csv,timezone,str,False,timezone
+stations.csv,metadata_collected_at,str,False,metadata_collected_at
+forecast_48h.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+forecast_48h.csv,forecast_origin,str,False,예측 입력을 고정한 기준 시각. 실제 프로그램 실행 시각과 다름
+forecast_48h.csv,target_time,str,False,재고 예측 대상 시각
+forecast_48h.csv,interval_start,str,False,대여/반납 집계 구간 시작. 포함
+forecast_48h.csv,interval_end,str,False,대여/반납 집계 구간 끝. 미포함
+forecast_48h.csv,horizon_hours,int64,False,기준 시각으로부터 예측 거리(시간)
+forecast_48h.csv,predicted_inventory,Int64,False,앱 표시용 반올림 재고
+forecast_48h.csv,predicted_inventory_raw,float64,False,선택한 최종 재고 예측 원래 값
+forecast_48h.csv,predicted_rentals,Int64,False,해당 한 시간 구간 대여 예측 반올림
+forecast_48h.csv,predicted_rentals_raw,float64,False,대여 예측 원래 값
+forecast_48h.csv,predicted_returns,Int64,False,해당 한 시간 구간 반납 예측 반올림
+forecast_48h.csv,predicted_returns_raw,float64,False,반납 예측 원래 값
+forecast_48h.csv,actual_inventory,Int64,True,확인된 실제재고. 빈칸은 미확인
+forecast_48h.csv,inventory_error,Int64,True,실제재고 - 원래 재고 예측을 반올림한 값
+forecast_48h.csv,inventory_error_raw,float64,True,실제재고 - 원래 재고 예측
+forecast_48h.csv,actual_status,str,False,matched_official_hour 또는 not_available
+forecast_48h.csv,selected_configuration,str,False,시간별 선택된 재고 결합 방식
+forecast_48h.csv,model_version,str,False,직접48시간 모델 버전
+forecast_48h.csv,data_mode,str,False,historical_snapshot. 현재 실시간 예측이 아님
+history_hourly.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+history_hourly.csv,target_time,str,False,재고 예측 대상 시각
+history_hourly.csv,interval_start,str,False,대여/반납 집계 구간 시작. 포함
+history_hourly.csv,actual_inventory,float64,True,확인된 실제재고. 빈칸은 미확인
+history_hourly.csv,actual_rentals,int64,False,actual_rentals
+history_hourly.csv,actual_returns,int64,False,actual_returns
+history_hourly.csv,split,str,False,train/valid/test. test는 이미 본 개발 평가 자료
+history_hourly.csv,interval_end,str,False,대여/반납 집계 구간 끝. 미포함
+history_hourly.csv,inventory_status,str,False,inventory_status
+history_hourly.csv,evaluation_role,str,False,evaluation_role
+bikes_train.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+bikes_train.csv,observed_time,str,False,기존 데이터프레임 행의 시각. 다음 1시간 목표 시각으로 이동하지 않음
+bikes_train.csv,평일,int8,False,평일
+bikes_train.csv,주말,int8,False,주말
+bikes_train.csv,시간강수량(mm),float64,False,시간강수량(mm)
+bikes_train.csv,기온(℃),float64,False,기온(℃)
+bikes_train.csv,체감온도(℃),float64,False,체감온도(℃)
+bikes_train.csv,상대습도(%),float64,False,상대습도(%)
+bikes_train.csv,대여개수,int64,False,대여개수
+bikes_train.csv,반납개수,int64,False,반납개수
+bikes_train.csv,시간_sin,float64,False,시간_sin
+bikes_train.csv,시간_cos,float64,False,시간_cos
+bikes_train.csv,월_sin,float64,False,월_sin
+bikes_train.csv,월_cos,float64,False,월_cos
+bikes_train.csv,actual_available_bikes,int64,False,같은 행 시각의 기존 재고 타깃
+bikes_valid.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+bikes_valid.csv,observed_time,str,False,기존 데이터프레임 행의 시각. 다음 1시간 목표 시각으로 이동하지 않음
+bikes_valid.csv,평일,int8,False,평일
+bikes_valid.csv,주말,int8,False,주말
+bikes_valid.csv,시간강수량(mm),float64,False,시간강수량(mm)
+bikes_valid.csv,기온(℃),float64,False,기온(℃)
+bikes_valid.csv,체감온도(℃),float64,False,체감온도(℃)
+bikes_valid.csv,상대습도(%),float64,False,상대습도(%)
+bikes_valid.csv,대여개수,int64,False,대여개수
+bikes_valid.csv,반납개수,int64,False,반납개수
+bikes_valid.csv,시간_sin,float64,False,시간_sin
+bikes_valid.csv,시간_cos,float64,False,시간_cos
+bikes_valid.csv,월_sin,float64,False,월_sin
+bikes_valid.csv,월_cos,float64,False,월_cos
+bikes_valid.csv,actual_available_bikes,int64,False,같은 행 시각의 기존 재고 타깃
+bikes_test.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+bikes_test.csv,observed_time,str,False,기존 데이터프레임 행의 시각. 다음 1시간 목표 시각으로 이동하지 않음
+bikes_test.csv,평일,int8,False,평일
+bikes_test.csv,주말,int8,False,주말
+bikes_test.csv,시간강수량(mm),float64,False,시간강수량(mm)
+bikes_test.csv,기온(℃),float64,False,기온(℃)
+bikes_test.csv,체감온도(℃),float64,False,체감온도(℃)
+bikes_test.csv,상대습도(%),float64,False,상대습도(%)
+bikes_test.csv,대여개수,int64,False,대여개수
+bikes_test.csv,반납개수,int64,False,반납개수
+bikes_test.csv,시간_sin,float64,False,시간_sin
+bikes_test.csv,시간_cos,float64,False,시간_cos
+bikes_test.csv,월_sin,float64,False,월_sin
+bikes_test.csv,월_cos,float64,False,월_cos
+bikes_test.csv,actual_available_bikes,int64,False,같은 행 시각의 기존 재고 타깃
+model_inputs_48h.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+model_inputs_48h.csv,forecast_origin,str,False,예측 입력을 고정한 기준 시각. 실제 프로그램 실행 시각과 다름
+model_inputs_48h.csv,target_time,str,False,재고 예측 대상 시각
+model_inputs_48h.csv,current_inventory,float64,False,원점 재고
+model_inputs_48h.csv,stock_lag_1,float64,False,원점에서 1시간 전 실제재고
+model_inputs_48h.csv,stock_lag_2,float64,False,원점에서 2시간 전 실제재고
+model_inputs_48h.csv,stock_lag_3,float64,False,원점에서 3시간 전 실제재고
+model_inputs_48h.csv,stock_lag_24,float64,False,원점에서 24시간 전 실제재고
+model_inputs_48h.csv,stock_lag_168,float64,True,원점에서 168시간 전 실제재고
+model_inputs_48h.csv,stock_mean_6,float64,False,원점까지 과거 재고의 이동평균 (6시간)
+model_inputs_48h.csv,stock_std_6,float64,False,원점까지 과거 재고의 표준편차 (6시간)
+model_inputs_48h.csv,stock_mean_24,float64,False,원점까지 과거 재고의 이동평균 (24시간)
+model_inputs_48h.csv,stock_std_24,float64,False,원점까지 과거 재고의 표준편차 (24시간)
+model_inputs_48h.csv,rental_known_lag_1,float64,False,원점에 도착한 것으로 가정된 과거 대여 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,rental_known_lag_2,float64,False,원점에 도착한 것으로 가정된 과거 대여 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,rental_known_lag_3,float64,False,원점에 도착한 것으로 가정된 과거 대여 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,rental_known_lag_24,float64,False,원점에 도착한 것으로 가정된 과거 대여 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,rental_known_lag_168,float64,False,원점에 도착한 것으로 가정된 과거 대여 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,return_known_lag_1,float64,False,원점에 도착한 것으로 가정된 과거 반납 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,return_known_lag_2,float64,False,원점에 도착한 것으로 가정된 과거 반납 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,return_known_lag_3,float64,False,원점에 도착한 것으로 가정된 과거 반납 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,return_known_lag_24,float64,False,원점에 도착한 것으로 가정된 과거 반납 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,return_known_lag_168,float64,False,원점에 도착한 것으로 가정된 과거 반납 건수. 시차는 컬럼명 끝 시간
+model_inputs_48h.csv,origin_hour_sin,float64,False,원점 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,origin_hour_cos,float64,False,원점 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,origin_weekday_sin,float64,False,원점 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,origin_weekday_cos,float64,False,원점 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,origin_month_sin,float64,False,원점 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,origin_month_cos,float64,False,원점 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,origin_weekend,float64,False,origin_weekend
+model_inputs_48h.csv,target_hour_sin,float64,False,대상 시각 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,target_hour_cos,float64,False,대상 시각 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,target_weekday_sin,float64,False,대상 시각 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,target_weekday_cos,float64,False,대상 시각 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,target_month_sin,float64,False,대상 시각 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,target_month_cos,float64,False,대상 시각 달력 주기 인코딩. 시간24/요일7/월12
+model_inputs_48h.csv,target_weekend,int64,False,target_weekend
+model_inputs_48h.csv,target_holiday,int64,False,target_holiday
+model_inputs_48h.csv,target_before_holiday,int64,False,target_before_holiday
+model_inputs_48h.csv,target_after_holiday,int64,False,target_after_holiday
+model_inputs_48h.csv,input_horizon_hours,int64,False,모델 입력에 포함된 예측 거리
+model_inputs_48h.csv,stock_change_1,float64,False,현재재고 - 1시간 전 재고
+model_inputs_48h.csv,stock_change_3,float64,False,현재재고 - 3시간 전 재고
+model_inputs_48h.csv,stock_change_24,float64,False,현재재고 - 24시간 전 재고
+model_inputs_48h.csv,target_previous_day_stock,float64,True,대상 시각 24시간 전 재고. 원점보다 미래이면 결측
+model_inputs_48h.csv,target_previous_week_stock,float64,False,대상 시각 168시간 전 재고
+models.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+models.csv,model_version,str,False,직접48시간 모델 버전
+models.csv,horizon_hours,int64,False,기준 시각으로부터 예측 거리(시간)
+models.csv,target,str,False,target
+models.csv,base_model,str,False,base_model
+models.csv,correction,str,False,correction
+models.csv,feature_count,int64,False,기본 모델 입력 43개. 잔차 보정 모델에는 기본 예측값이 추가될 수 있음
+models.csv,training_rows,int64,False,training_rows
+models.csv,oof_rows,int64,False,oof_rows
+models.csv,model_path,str,False,model_path
+models.csv,status,str,False,status
+forecast_strategies.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+forecast_strategies.csv,horizon_hours,int64,False,기준 시각으로부터 예측 거리(시간)
+forecast_strategies.csv,selected_configuration,str,False,시간별 선택된 재고 결합 방식
+forecast_strategies.csv,valid_MAE,float64,False,valid_MAE
+forecast_strategies.csv,valid_RMSE,float64,False,valid_RMSE
+forecast_strategies.csv,legacy_valid_MAE,float64,False,legacy_valid_MAE
+forecast_strategies.csv,stock_model,str,False,stock_model
+forecast_strategies.csv,stock_correction,str,False,stock_correction
+forecast_strategies.csv,rental_model,str,False,rental_model
+forecast_strategies.csv,rental_correction,str,False,rental_correction
+forecast_strategies.csv,return_model,str,False,return_model
+forecast_strategies.csv,return_correction,str,False,return_correction
+forecast_strategies.csv,model_version,str,False,직접48시간 모델 버전
+validation_scores.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+validation_scores.csv,model_version,str,False,직접48시간 모델 버전
+validation_scores.csv,split,str,False,train/valid/test. test는 이미 본 개발 평가 자료
+validation_scores.csv,target,str,False,target
+validation_scores.csv,horizon_hours,int64,False,기준 시각으로부터 예측 거리(시간)
+validation_scores.csv,configuration,str,False,configuration
+validation_scores.csv,n,float64,False,n
+validation_scores.csv,excluded,float64,False,excluded
+validation_scores.csv,MAE,float64,False,MAE
+validation_scores.csv,RMSE,float64,False,RMSE
+validation_scores.csv,bias,float64,False,평균(예측 - 실제). 잔차와 부호 반대
+validation_scores.csv,R2,float64,False,R2
+validation_inventory_details.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+validation_inventory_details.csv,forecast_origin,str,False,예측 입력을 고정한 기준 시각. 실제 프로그램 실행 시각과 다름
+validation_inventory_details.csv,target_time,str,False,재고 예측 대상 시각
+validation_inventory_details.csv,horizon_hours,int64,False,기준 시각으로부터 예측 거리(시간)
+validation_inventory_details.csv,actual_inventory,float64,True,확인된 실제재고. 빈칸은 미확인
+validation_inventory_details.csv,predicted_inventory_raw,float64,False,선택한 최종 재고 예측 원래 값
+validation_inventory_details.csv,selected_configuration,str,False,시간별 선택된 재고 결합 방식
+validation_inventory_details.csv,residual,float64,True,실제 - 예측
+validation_inventory_details.csv,model_version,str,False,직접48시간 모델 버전
+inventory_score_summary.csv,station_id,str,False,대여소 번호. 문자열로 읽어 다른 대여소로 확장 가능
+inventory_score_summary.csv,model_version,str,False,직접48시간 모델 버전
+inventory_score_summary.csv,evaluation,str,False,evaluation
+inventory_score_summary.csv,n,int64,False,n
+inventory_score_summary.csv,excluded,int64,False,excluded
+inventory_score_summary.csv,MAE,float64,False,MAE
+inventory_score_summary.csv,RMSE,float64,False,RMSE
+inventory_score_summary.csv,bias,float64,False,평균(예측 - 실제). 잔차와 부호 반대
+inventory_score_summary.csv,R2,float64,False,R2

@@ -35,7 +35,7 @@ import requests
 
 def 키읽기(이름='SEOUL_API_KEY'):
     """Note/ → 2728/ → 대여소/ 순서로 .env 를 찾아 이름=값 을 읽음. 없으면 환경변수."""
-    for 폴더_ in Path(__file__).resolve().parents[:3]:
+    for 폴더_ in Path(__file__).resolve().parents[:4]:
         파일 = 폴더_ / '.env'
         for 줄 in (파일.read_text(encoding='utf-8-sig').splitlines() if 파일.exists() else []):
             k, _, v = 줄.split(' #')[0].partition('=')
@@ -127,3 +127,5 @@ def DB저장():
 
 if __name__ == '__main__':
     main()
+
+# 수정일 2026 - 12 - 10 / 수정자 - Codex (저장소 루트 .env도 인증키 검색 경로에 포함)
