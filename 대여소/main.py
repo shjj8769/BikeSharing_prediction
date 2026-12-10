@@ -25,6 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from station_2728 import router as station_2728_router            # noqa: E402  라우터 파일 최초 작업자 : 신현진
 from station_2728 import start_update as station_2728_update      # noqa: E402  실시간 갱신 최초 작업자 : 신현진
+from station_5052 import router as station_5052_router, start_update as station_5052_update
 
 
 # 서버가 켜지면 대여소마다 실시간 갱신(수량 → 날씨 → 예측, 매시간)을 별도 프로세스로 시작하고,
@@ -34,6 +35,7 @@ async def lifespan(app: FastAPI):
     updates = []
     if os.getenv("AUTO_UPDATE", "1") != "0":
         updates.append(station_2728_update())        # 다른 대여소도 갱신이 있으면 여기에 추가
+        updates.append(station_5052_update())
     yield
     for p in updates:
         p.terminate()
@@ -69,6 +71,7 @@ def health() -> dict[str, str]:
 #   - 48시간 예측 : /2728/prediction
 # 라우터 파일 최초 작업자 : 신현진 (station_2728/api.py)
 app.include_router(station_2728_router, prefix="/2728", tags=["2728 마곡나루역 3번 출구"])
+app.include_router(station_5052_router, prefix="/5052", tags=["5052 마곡역 7번 출구"])
 
 # 다른 대여소도 같은 방식으로 추가합니다. (station_<번호>/__init__.py 에서 router를 내보내기)
 #   위쪽 import 자리에:  from station_<번호> import router as station_<번호>_router   # 라우터 파일 최초 작업자 : 이름
