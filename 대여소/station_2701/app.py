@@ -18,14 +18,14 @@ import joblib
 import pandas as pd
 from requests import RequestException
 
-ROOT = Path(__file__).resolve().parent.parent
-RUNTIME = ROOT / "Data" / "2701_hourly_runtime"
+ROOT = Path(__file__).resolve().parents[2]
+RUNTIME = ROOT / "Data" / "2701"
 sys.path.insert(0, str(RUNTIME))
 import collect
 import kma_weather
 
 KST = "Asia/Seoul"
-MODEL_PATH = RUNTIME / "model.joblib"
+MODEL_PATH = collect.MODEL_PATH
 MAX_HOURS = 48
 MODEL_LOCK = Lock()
 LOGGER = logging.getLogger(__name__)
