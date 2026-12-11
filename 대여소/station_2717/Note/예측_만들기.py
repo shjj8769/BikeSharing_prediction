@@ -1,3 +1,5 @@
+# 작성일 2026 - 12 - 10
+# 작성자 - 양태건
 """저장된 2717 모델을 불러 48시간 예측 CSV를 만듭니다. 재학습/수집 없음."""
 from pathlib import Path
 import argparse
