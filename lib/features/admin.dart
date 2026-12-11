@@ -53,7 +53,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           children: [
             const PageHeading('관리자 로그인', subtitle: '예측 현황과 이용자 문의를 확인하세요.'),
             const SizedBox(height: 24),
-            if (useDemo) ...[
+            if (useDemo && bikeApiBaseUrl.isEmpty) ...[
               const Panel(child: Text('시연 계정  demo / demo1234')),
               const SizedBox(height: 20),
             ],

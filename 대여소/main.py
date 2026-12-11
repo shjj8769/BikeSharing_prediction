@@ -25,6 +25,10 @@ from fastapi.middleware.cors import CORSMiddleware
 # `python main.py`로 실행해도 대여소 폴더의 station_<번호> 폴더를 불러올 수 있게 import 경로에 넣습니다.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from api_settings import load_settings
+
+load_settings()
+
 from station_2717 import start_update as station_2717_update      # noqa: E402 실시간 갱신 최초 작업자 : 양태건
 from station_2717 import router as station_2717_router            # noqa: E402 라우터 파일 최초 작업자 : 양태건
 from station_2701 import router as station_2701_router, start_update as station_2701_update  # noqa: E402  라우터 및 실시간 갱신 최초 작업자 : 최현준
@@ -35,7 +39,6 @@ from station_2733 import start_update as station_2733_update      # noqa: E402  
 # 수정일 2026 - 12 - 10 / 수정자 - 남궁인성 (1152 라우터·갱신 연결)
 from station_1152 import router as station_1152_router            # noqa: E402  라우터 파일 최초 작업자 : 남궁인성
 from station_1152 import start_update as station_1152_update      # noqa: E402  실시간 갱신 최초 작업자 : 남궁인성
-from station_5052 import router as station_5052_router, start_update as station_5052_update
 # 수정일 2026 - 12 - 11 / 수정자 - 김병재 (5096 라우터·갱신 연결)
 from station_5096 import router as station_5096_router            # noqa: E402  라우터 파일 최초 작업자 : 김병재
 from station_5096 import start_update as station_5096_update      # noqa: E402  실시간 갱신 최초 작업자 : 김병재
@@ -78,7 +81,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="따릉이 대여가능수량 예측 API",
     version="1.0.0",
-    description="대여소별 현재 수량, 최근 수량, 앞으로 48시간 예측을 조회합니다. 모든 API는 GET입니다.",
+    description="대여소별 현재 수량, 최근 수량, 앞으로 48시간 예측을 조회합니다. 조회는 GET, 관리자 로그인은 POST입니다.",
     lifespan=lifespan,
 )
 
