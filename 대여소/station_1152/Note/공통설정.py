@@ -1,8 +1,11 @@
 # 작성일 2026 - 12 - 10
 # 작성자 - 남궁인성
 """1152 경로·공통 인증키·원자적 CSV 저장."""
+import os
 from pathlib import Path
 import pandas as pd
+
+from api_settings import load_settings
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT.parents[1]/'Data/1152'
@@ -23,12 +26,10 @@ def local_time(value):
     return result.tz_convert('Asia/Seoul').tz_localize(None) if result.tzinfo else result
 
 def setting(name,required=True):
-    path=ROOT.parent/'.env'
-    for line in path.read_text(encoding='utf-8-sig').splitlines() if path.exists() else []:
-        key,sep,value=line.partition('=')
-        if sep and key.strip()==name:
-            value=value.split(' #',1)[0].strip().strip('"\'')
-            if value:return value
+    load_settings()
+    value = os.getenv(name, '').strip()
+    if value:
+        return value
     if required:raise APIError(f'대여소/.env에 {name}를 설정하세요.')
     return ''
 

@@ -6,10 +6,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app/ui.dart';
 import 'features/admin.dart';
 import 'features/stations.dart';
+import 'features/naver_station_map.dart';
 import 'features/support.dart';
 import 'app/demo_data.dart';
 
-void main() => runApp(const MyApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await configureNaverMap();
+  runApp(const MyApp());
+}
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
