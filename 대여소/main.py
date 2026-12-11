@@ -1,5 +1,6 @@
 # 작성일 2026 - 12 - 09
 # 작성자 - 신현진
+# 수정일 2026 - 12 - 11 / 수정자 - 신현진
 
 """따릉이 대여가능수량 예측 FastAPI 서버 진입점입니다.
 
@@ -48,7 +49,6 @@ async def lifespan(app: FastAPI):
             updates.append(station_2733_update())
             updates.append(station_1152_update())
             updates.append(station_5052_update())
-            updates.append(station_2733_update())
             if os.getenv("AUTO_UPDATE_2701", "1") != "0":
                 updates.append(station_2701_update())
         if os.getenv("AUTO_UPDATE", "1") != "0" and os.getenv("AUTO_UPDATE_2717", "1") != "0":
