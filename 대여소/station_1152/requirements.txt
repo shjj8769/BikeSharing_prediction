@@ -1,0 +1,16 @@
+numpy==2.5.4
+pandas==3.1.0
+scikit-learn==1.9.1
+lightgbm==4.7.0
+xgboost==3.4.1
+holidays==0.110
+requests==2.34.2
+ipython==9.18.1
+ipykernel==7.4.0
+nbformat==5.11.1
+threadpoolctl==3.8.0
+scipy==1.18.1
+fastapi==0.162.0
+uvicorn==0.54.0
+httpx==0.28.1
+joblib==1.6.0

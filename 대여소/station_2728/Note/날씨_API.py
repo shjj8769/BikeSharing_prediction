@@ -84,7 +84,7 @@ def 예보받기(인증키, 발표=예보발표, 처음=None, 끝=예보끝, 쌓
 
 # 수정일 2026 - 12 - 09 / 수정자 - 신현진 (.env를 대여소/.env로 옮겨서 위 폴더까지 찾도록 변경)
 def 인증키읽기():
-    for 폴더 in Path(__file__).resolve().parents[:3]:                  # Note/ → 2728/ → 대여소/ 순서로 .env 찾기
+    for 폴더 in Path(__file__).resolve().parents[:4]:                  # Note/ → 2728/ → 대여소/ 순서로 .env 찾기
         파일 = 폴더 / '.env'
         for 줄 in (파일.read_text(encoding='utf-8-sig').splitlines() if 파일.exists() else []):
             이름, _, 값 = 줄.split(' #')[0].partition('=')              # 뒤에 적은 # 설명은 무시
@@ -99,3 +99,5 @@ if __name__ == '__main__':
         print(f'[{이름}] {w.index[0]} ~ {w.index[-1]}  {len(w)}시간, 빈칸 {w.isna().sum().to_dict()}\n{w.describe().loc[["min", "mean", "max"]].round(1).to_string()}\n저장: {파일}', flush=True)
     관측 = 관측받기(인증키); 저장('관측', 관측)
     저장('예보', 예보받기(인증키, 처음=pd.Timestamp(끝) + pd.Timedelta(hours=1), 쌓인눈=관측['적설깊이(cm)'].dropna().iloc[-1]))
+
+# 수정일 2026 - 12 - 10 / 수정자 - Codex (저장소 루트 .env도 인증키 검색 경로에 포함)
