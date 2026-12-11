@@ -1,5 +1,5 @@
 # 작성일 2026 - 12 - 10
-# 작성자 - Codex
+# 작성자 - 양태건
 import json
 from pathlib import Path
 import tempfile

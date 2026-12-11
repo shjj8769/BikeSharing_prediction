@@ -1,5 +1,5 @@
 # 작성일 2026 - 12 - 10
-# 작성자 - Codex
+# 작성자 - 양태건
 """2717 수집 → 입력 → 모델 예측. python -m station_2717.Note.갱신 [--반복]."""
 import argparse
 import json

@@ -426,12 +426,151 @@ class Station5052Repository implements StationRepository {
   }
 }
 
+class Station2701Repository implements StationRepository {
+  Station2701Repository(this.apiBase, this.demo);
+
+  final Uri apiBase;
+  final DemoRepository demo;
+
+  Future<Map<String, dynamic>> _get(String endpoint) async {
+    final uri = apiBase.replace(
+      pathSegments: [
+        ...apiBase.pathSegments.where((segment) => segment.isNotEmpty),
+        '2701',
+        endpoint,
+      ],
+    );
+    final response = await http.get(uri).timeout(const Duration(seconds: 5));
+    if (response.statusCode != 200) {
+      throw StateError('2701 API 응답 오류: ${response.statusCode}');
+    }
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  DateTime _kst(String value) {
+    final iso = value.replaceFirst(' ', 'T');
+    return DateTime.parse(
+      RegExp(r'(Z|[+-]\d{2}:?\d{2})$').hasMatch(iso) ? iso : '$iso+09:00',
+    );
+  }
+
+  @override
+  Future<List<StationSnapshot>> stations() async {
+    final snapshots = demo.enabled
+        ? demo._snapshots()
+        : [
+            for (final station in _stations)
+              StationSnapshot(
+                station.$1,
+                station.$2,
+                station.$3,
+                station.$4,
+                null,
+                null,
+              ),
+          ];
+    final index = snapshots.indexWhere(
+      (station) => station.stationId == '2701',
+    );
+    final station = snapshots[index];
+    int? count;
+    DateTime? observedAt;
+    try {
+      final response = await _get('now');
+      observedAt = _kst(response['time'] as String);
+      if (response['stale'] != true) count = response['count'] as int;
+    } on Exception {
+      // Keep the station visible when current stock cannot be retrieved.
+    } on StateError {
+      // Non-success HTTP responses leave the count unknown.
+    }
+    snapshots[index] = StationSnapshot(
+      station.stationId,
+      station.displayName,
+      station.x,
+      station.y,
+      count,
+      observedAt,
+    );
+    return snapshots;
+  }
+
+  @override
+  Future<List<ForecastPoint>> forecast(String id) async {
+    if (id != '2701') return demo.enabled ? demo.forecast(id) : [];
+    final response = await _get('prediction');
+    final issue = _kst(response['base_time'] as String);
+    final now = DateTime.now();
+    final points = <ForecastPoint>[];
+    for (final entry in response['items'] as List<dynamic>) {
+      final row = entry as Map<String, dynamic>;
+      final target = _kst(row['time'] as String);
+      if (!target.isAfter(now)) continue;
+      points.add(
+        ForecastPoint(
+          id,
+          issue,
+          target,
+          (row['hours_ahead'] as int) * 60,
+          row['count'] as int,
+          isLive: true,
+        ),
+      );
+    }
+    return points;
+  }
+}
+
+class LiveStationRepository implements StationRepository {
+  LiveStationRepository(this.station2701, this.station5052);
+
+  final Station2701Repository station2701;
+  final Station5052Repository station5052;
+
+  @override
+  Future<List<StationSnapshot>> stations() async {
+    final rows5052 = station5052.stations().then<List<StationSnapshot>?>(
+      (value) => value,
+      onError: (Object _) => null,
+    );
+    final rows2701 = await station2701.stations();
+    final current5052 = (await rows5052)
+        ?.where((row) => row.stationId == Station5052Repository.stationId)
+        .firstOrNull;
+    return [
+      for (final station in rows2701)
+        if (station.stationId == Station5052Repository.stationId)
+          current5052 ??
+              StationSnapshot(
+                station.stationId,
+                station.displayName,
+                station.x,
+                station.y,
+                null,
+                null,
+              )
+        else
+          station,
+    ];
+  }
+
+  @override
+  Future<List<ForecastPoint>> forecast(String id) =>
+      id == Station5052Repository.stationId
+      ? station5052.forecast(id)
+      : station2701.forecast(id);
+}
+
 final _demoProvider = Provider((ref) => DemoRepository(enabled: useDemo));
 final stationRepository = Provider<StationRepository>((ref) {
   if (bikeApiBaseUrl.isEmpty) return ref.watch(_demoProvider);
   final client = http.Client();
   ref.onDispose(client.close);
-  return Station5052Repository(client, Uri.parse(bikeApiBaseUrl));
+  final base = Uri.parse(bikeApiBaseUrl);
+  return LiveStationRepository(
+    Station2701Repository(base, ref.watch(_demoProvider)),
+    Station5052Repository(client, base),
+  );
 });
 final ticketRepository = Provider<TicketRepository>(
   (ref) => ref.watch(_demoProvider),

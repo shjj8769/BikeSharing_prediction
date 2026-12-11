@@ -1,5 +1,5 @@
 # 작성일 2026 - 12 - 10
-# 작성자 - Codex
+# 작성자 - 양태건
 """서버 수명과 함께 실행하는 2717 갱신 프로세스."""
 import os
 from pathlib import Path
