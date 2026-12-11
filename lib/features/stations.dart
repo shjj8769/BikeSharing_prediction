@@ -135,8 +135,15 @@ class StationsPage extends ConsumerWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Expanded(
-                            child: PageHeading('마곡 따릉이', subtitle: '시연용 데이터'),
+                          Expanded(
+                            child: PageHeading(
+                              '마곡 따릉이',
+                              subtitle:
+                                  ref.watch(stationRepository)
+                                      is Station5052Repository
+                                  ? '5052 수량 조회'
+                                  : '시연용 데이터',
+                            ),
                           ),
                           IconButton(
                             tooltip: '대여소 목록',
@@ -558,7 +565,8 @@ class StationDetailPage extends ConsumerWidget {
                         ),
                       const SizedBox(height: 12),
                       Text(
-                        '예측 기준 ${koreanTime(points.first.generatedAt)} KST · 시연용 데이터',
+                        '예측 기준 ${koreanTime(points.first.generatedAt)} KST'
+                        '${points.first.isLive ? "" : " · 시연용 데이터"}',
                         style: context.type.labelSmall,
                       ),
                       const SizedBox(height: 5),

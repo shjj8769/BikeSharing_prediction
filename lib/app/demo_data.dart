@@ -1,11 +1,16 @@
 // 작업일 2026-12-10 · 작업자 최현준
 
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
 
 const useDemo = bool.fromEnvironment('BIKE_DEMO', defaultValue: !kReleaseMode);
+
+const bikeApiBaseUrl = String.fromEnvironment('BIKE_API_BASE_URL');
+const _forecastHorizons = [60, 120, 180];
 
 String koreanTime(DateTime time) {
   final value = time.toUtc().add(const Duration(hours: 9));
@@ -39,18 +44,18 @@ class ForecastPoint {
     this.generatedAt,
     this.targetAt,
     this.horizonMinutes,
-    this.predictedAvailableCount,
-  );
+    this.predictedAvailableCount, {
+    this.isLive = false,
+  });
 
   final String stationId;
   final DateTime generatedAt;
   final DateTime targetAt;
   final int horizonMinutes;
   final int? predictedAvailableCount;
+  final bool isLive;
 
-  String get horizonLabel => horizonMinutes < 60
-      ? '$horizonMinutes분 후'
-      : '${horizonMinutes ~/ 60}시간 후';
+  String get horizonLabel => '${horizonMinutes ~/ 60}시간 후';
 }
 
 class Comparison {
@@ -232,13 +237,12 @@ class DemoRepository
     if (index < 0) return [];
     final oneHour = id == '2717' ? 0 : _predictions[index];
     final counts = <int?>[
-      _stock[index],
       oneHour,
       id == '2733' ? null : oneHour + 1,
       oneHour + 2,
     ];
     return [
-      for (final (index, horizon) in [30, 60, 120, 180].indexed)
+      for (final (index, horizon) in _forecastHorizons.indexed)
         ForecastPoint(
           id,
           demoObservedAt,
@@ -325,10 +329,110 @@ class DemoRepository
   }
 }
 
+class Station5052Repository implements StationRepository {
+  Station5052Repository(this._client, this._baseUrl);
+
+  static const stationId = '5052';
+
+  final http.Client _client;
+  final Uri _baseUrl;
+
+  Future<Map<String, dynamic>> _get(String resource) async {
+    final uri = _baseUrl.replace(
+      pathSegments: [
+        ..._baseUrl.pathSegments.where((segment) => segment.isNotEmpty),
+        stationId,
+        resource,
+      ],
+    );
+    final response = await _client
+        .get(uri)
+        .timeout(const Duration(seconds: 10));
+    if (response.statusCode != 200) {
+      throw StateError('5052 $resource 조회 실패 (${response.statusCode})');
+    }
+    final payload = jsonDecode(utf8.decode(response.bodyBytes));
+    if (payload is! Map<String, dynamic> ||
+        payload['station'].toString() != stationId) {
+      throw const FormatException('5052 응답의 대여소 번호가 일치하지 않습니다.');
+    }
+    return payload;
+  }
+
+  static DateTime _apiTime(Object? value) {
+    if (value is! String) throw const FormatException('시각이 없습니다.');
+    final timezone = RegExp(r'(Z|[+-]\d{2}:?\d{2})$', caseSensitive: false);
+    return DateTime.parse(timezone.hasMatch(value) ? value : '$value+09:00');
+  }
+
+  static int _count(Object? value) {
+    if (value is! int || value < 0) {
+      throw const FormatException('대여가능수량 형식이 올바르지 않습니다.');
+    }
+    return value;
+  }
+
+  @override
+  Future<List<StationSnapshot>> stations() async {
+    final current = await _get('now');
+    return [
+      for (final (id, name, x, y) in _stations)
+        StationSnapshot(
+          id,
+          name,
+          x,
+          y,
+          id == stationId ? _count(current['count']) : null,
+          id == stationId ? _apiTime(current['time']) : null,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<ForecastPoint>> forecast(String id) async {
+    if (id != stationId) return [];
+    final payload = await _get('prediction');
+    final generatedAt = _apiTime(payload['base_time']);
+    final items = payload['items'] as List<dynamic>;
+    final points = <int, ForecastPoint>{};
+    for (final item in items.cast<Map<String, dynamic>>()) {
+      final minutes = (item['hours_ahead'] as int) * 60;
+      if (!_forecastHorizons.contains(minutes)) continue;
+      final targetAt = _apiTime(item['time']);
+      if (targetAt.difference(generatedAt) != Duration(minutes: minutes)) {
+        throw const FormatException('예측 대상 시각과 기준 시각이 일치하지 않습니다.');
+      }
+      points[minutes] = ForecastPoint(
+        id,
+        generatedAt,
+        targetAt,
+        minutes,
+        _count(item['count']),
+        isLive: true,
+      );
+    }
+    return [
+      for (final horizon in _forecastHorizons)
+        points[horizon] ??
+            ForecastPoint(
+              id,
+              generatedAt,
+              generatedAt.add(Duration(minutes: horizon)),
+              horizon,
+              null,
+              isLive: true,
+            ),
+    ];
+  }
+}
+
 final _demoProvider = Provider((ref) => DemoRepository(enabled: useDemo));
-final stationRepository = Provider<StationRepository>(
-  (ref) => ref.watch(_demoProvider),
-);
+final stationRepository = Provider<StationRepository>((ref) {
+  if (bikeApiBaseUrl.isEmpty) return ref.watch(_demoProvider);
+  final client = http.Client();
+  ref.onDispose(client.close);
+  return Station5052Repository(client, Uri.parse(bikeApiBaseUrl));
+});
 final ticketRepository = Provider<TicketRepository>(
   (ref) => ref.watch(_demoProvider),
 );
