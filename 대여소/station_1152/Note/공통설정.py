@@ -6,6 +6,7 @@ import pandas as pd
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT.parents[1]/'Data/1152'
+MODEL_PATH=ROOT/'model.joblib'
 STATION_NUMBER=1152
 STATION_ID='ST-1064'
 LATITUDE,LONGITUDE=37.55831146,126.82652283

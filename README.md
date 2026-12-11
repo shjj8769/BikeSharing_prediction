@@ -61,6 +61,7 @@ BikeSharing_prediction/
    - 예시: [`대여소/station_2728/README.md`](대여소/station_2728/README.md)
 5. **올리지 않는 파일**
    - 100MB가 넘는 파일 (GitHub 제한). 학습한 모델 파일(`*.joblib`)은 `.gitignore`에 있어서 자동으로 빠집니다. 따로 전달합니다.
+     1152의 기존 모델은 `대여소/station_1152/model.joblib`에 두며 Git 포함 대상입니다.
    - 인증키 같은 비밀 정보 (`.env`). `.gitignore`에 있어서 자동으로 빠집니다.
    - 50MB가 넘는 파일은 올라가지만 경고가 뜹니다. 가능하면 줄여 주세요.
 
