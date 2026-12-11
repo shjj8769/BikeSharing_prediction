@@ -522,3 +522,8 @@ Data/2728/*_대여확장.csv
 
 # 2717 operational observations and runtime state
 Data/2717/live/
+
+# 수정일 2026 - 12 - 11 / 수정자 - byeongjae (5096 원본 이용 기록·학습 중간 파일은 올리지 않음. 모델은 LFS)
+Data/5096/대여_5096_LG사이언스파크_E14동.csv
+Data/5096/반납_5096_LG사이언스파크_E14동.csv
+Data/5096/_학습중/

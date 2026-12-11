@@ -1,0 +1,14 @@
+# 5096 모델을 만든 환경 (Anaconda base, Python 3.11.7). 모델 파일(model.joblib)은 같은 버전에서 불러야 안전합니다.
+numpy==1.26.4
+pandas==3.0.6
+scikit-learn==1.9.1
+lightgbm==4.7.0
+xgboost==3.2.0
+scipy==1.11.4
+joblib==1.6.0
+holidays==0.110
+requests
+fastapi
+uvicorn
+pymysql
+python-dotenv
