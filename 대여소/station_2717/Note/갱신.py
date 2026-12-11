@@ -29,7 +29,7 @@ def cycle(store=None, client=None, batch=192):
     try:
         client = client or Seoul()
         status.update(collect_cycle(origin, client, batch))
-        store = store or ModelStore(DATA / '2717_모델저장소.joblib')
+        store = store or ModelStore()
         inputs = live_inputs(origin, store.data['features'])
         # 새 입력도 임시 파일을 완성한 뒤 교체.
         input_file = LIVE / 'model_inputs_48h.csv'
@@ -60,7 +60,7 @@ def run(repeat=False, batch=192):
             while True:
                 if store is None:
                     try:
-                        store = ModelStore(DATA / '2717_모델저장소.joblib')
+                        store = ModelStore()
                     except Exception:
                         pass
                 status = cycle(store=store, batch=batch)

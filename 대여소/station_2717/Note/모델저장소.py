@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 FOLDER=Path(__file__).resolve().parents[3]/'Data'/'2717'
+MODEL_FILE=Path(__file__).resolve().parent.parent/'2717_모델저장소.joblib'
 TZ='Asia/Seoul'
 
 def local(value):
@@ -23,7 +24,7 @@ def base_predict(c,x):
 
 class ModelStore:
  def __init__(self,path=None):
-  self.path=Path(path or FOLDER/'2717_모델저장소.joblib');self.data=joblib.load(self.path)
+  self.path=Path(path or MODEL_FILE);self.data=joblib.load(self.path)
   if self.data.get('format_version')!=1 or self.data.get('station_id')!='2717':raise ValueError('지원하지 않는 모델 저장소')
  def inputs(self,path,origin=None):
   frame=pd.read_csv(path,dtype={'station_id':'str'},float_precision='round_trip')

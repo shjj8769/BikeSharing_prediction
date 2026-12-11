@@ -53,7 +53,7 @@ python3 대여소/main.py
 - `Note/features.py`: 원래 `direct48.Data.features`의 43개 계산식
 - `Note/갱신.py`: 갱신·재시도·상태 저장·반복 실행
 - `Note/모델저장소.py`: 기존 144개 모델과 재고 결합 전략의 추론
-- `Data/2717/2717_모델저장소.joblib`: 원본 App_Data_2717에서 복사한 158MB 모델. Git 제외
+- `대여소/station_2717/2717_모델저장소.joblib`: 학습된 모델. 추론·CLI·자동 갱신이 같은 기본 경로를 사용
 - `Data/2717/holidays.csv`: 공휴일. 2027년부터 목록 및 연도 검사를 갱신해야 함
 - `Data/2717/live/`: 운영 재고·최소 완료 이력·예측·상태·잠금. Git 제외
 
