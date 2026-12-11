@@ -95,7 +95,7 @@ BikeSharing_prediction/
    # 라우터 파일 최초 작업자 : 이름 (station_<번호>/api.py)
    app.include_router(station_<번호>_router, prefix="/<번호>", tags=["<번호> <대여소 이름>"])
    ```
-4. 서버를 켜고 http://localhost:8000/docs 에서 내 API가 보이는지 확인합니다.
+4. 서버를 켜고 http://192.168.20.63:8000/docs 에서 내 API가 보이는지 확인합니다.
 
 ## 서버 실행
 
@@ -104,7 +104,7 @@ cd 대여소
 python main.py                       # API 서버 + 실시간 갱신(매시간)
 $env:AUTO_UPDATE = "0"; python main.py   # 갱신 없이 API만
 ```
-- 문서(Swagger): http://localhost:8000/docs
+- 문서(Swagger): http://192.168.20.63:8000/docs
 - `대여소/.env`에 필요한 키: `KMA_API_KEY`(기상청 API허브), `SEOUL_API_KEY`(서울 열린데이터광장)
 
 ## 올리는 방법 (main에 바로 push하지 않기)
@@ -129,3 +129,22 @@ merge가 끝난 것을 확인한 뒤에 브랜치를 지웁니다.
 - `7stations_recent7days*.csv`, `연도별 시간대별 대여가능수량` 파일에는 7개 대여소가 모두 들어 있습니다. 지금은 `Data/2728/`에 있으니 필요한 대여소 번호만 골라 쓰면 됩니다.
 - `Data/2728/7stations_realtime.csv`: 서버가 매시간 받아 붙이는 8개 대여소 실시간 수량입니다. (`station_2728/Note/수량_API.py`)
 - 대여·반납 기록 파일은 대여소마다 따로 준비해야 합니다. 지금은 2728만 있습니다.
+
+### 프런트 실행
+
+프로젝트 루트의 `.env`에 네이버 지도 Mobile Dynamic Map 인증용 `NAVER_MAP_CLIENT_ID`를 설정합니다. 기존 설정에서는 `NAVER_CLIENT_ID`도 읽습니다. API 주소는 `BIKE_API_BASE_URL`로 지정합니다.
+
+```sh
+python3 tool/run_app.py
+```
+
+### 백엔드 환경 변수
+
+FastAPI와 대여소 갱신 프로세스는 실행 환경, `대여소/.env`, 프로젝트 루트 `.env` 순으로 설정을 읽습니다. 같은 키가 별도 이름으로 설정되어 있으면 각 입력을 유지하고, 비어 있는 이름만 아래 호환 이름으로 채웁니다.
+
+| API | 환경 변수 | 호환 이름 |
+| --- | --- | --- |
+| 서울 열린데이터광장 | `SEOUL_API_KEY` | `SEOUL_OPEN_API_KEY`, `SEOUL_BIKE_HISTORY_API_KEY` |
+| 기상청 API 허브 | `KMA_API_KEY` | `KMA_SERVICE_KEY` |
+
+서울 키는 사용하려는 서비스(`bikeList`, `bikeListHist` 등)의 조회 권한을 갖고 있어야 합니다. 기상청 키도 사용하는 예보 및 관측 API에 접근할 수 있어야 합니다.

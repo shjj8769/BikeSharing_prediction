@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../app/demo_data.dart';
 import '../app/ui.dart';
 import 'support.dart';
+import 'naver_station_map.dart';
 
 class IntroPage extends StatelessWidget {
   const IntroPage({super.key});
@@ -138,11 +139,9 @@ class StationsPage extends ConsumerWidget {
                           Expanded(
                             child: PageHeading(
                               '마곡 따릉이',
-                              subtitle:
-                                  ref.watch(stationRepository)
-                                      is Station5052Repository
-                                  ? '5052 수량 조회'
-                                  : '시연용 데이터',
+                              subtitle: bikeApiBaseUrl.isEmpty
+                                  ? '시연용 데이터'
+                                  : '실시간 대여소 조회',
                             ),
                           ),
                           IconButton(
@@ -209,17 +208,30 @@ class StationsPage extends ConsumerWidget {
                       ),
                     SizedBox(
                       height: (constraints.maxHeight * .57).clamp(300, 530),
-                      child: StationMap(
-                        rows: rows,
-                        selected: selected.stationId,
-                        onTap: (row) {
-                          if (row.stationId == selected.stationId) {
-                            open(row);
-                          } else {
-                            ref
-                                .read(selectedStationProvider.notifier)
-                                .select(row.stationId);
+                      child: ValueListenableBuilder<bool>(
+                        valueListenable: naverMapReady,
+                        builder: (context, ready, _) {
+                          void onTap(StationSnapshot row) {
+                            if (row.stationId == selected.stationId) {
+                              open(row);
+                            } else {
+                              ref
+                                  .read(selectedStationProvider.notifier)
+                                  .select(row.stationId);
+                            }
                           }
+
+                          return ready
+                              ? NaverStationMap(
+                                  rows: rows,
+                                  selected: selected.stationId,
+                                  onTap: onTap,
+                                )
+                              : StationMap(
+                                  rows: rows,
+                                  selected: selected.stationId,
+                                  onTap: onTap,
+                                );
                         },
                       ),
                     ),
@@ -228,7 +240,15 @@ class StationsPage extends ConsumerWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text('지도 위치는 개략도', style: context.type.labelSmall),
+                          ValueListenableBuilder<bool>(
+                            valueListenable: naverMapReady,
+                            builder: (context, ready, _) => ready
+                                ? const SizedBox.shrink()
+                                : Text(
+                                    '지도 위치는 개략도',
+                                    style: context.type.labelSmall,
+                                  ),
+                          ),
                           const SizedBox(height: 10),
                           Panel(
                             child: Column(
@@ -566,7 +586,8 @@ class StationDetailPage extends ConsumerWidget {
                       const SizedBox(height: 12),
                       Text(
                         '예측 기준 ${koreanTime(points.first.generatedAt)} KST'
-                        '${points.first.isLive ? "" : " · 시연용 데이터"}',
+                        '${points.first.isLive ? "" : " · 시연용 데이터"}'
+                        '${points.first.isStale ? " · 갱신 지연" : ""}',
                         style: context.type.labelSmall,
                       ),
                       const SizedBox(height: 5),
@@ -574,7 +595,8 @@ class StationDetailPage extends ConsumerWidget {
                         '예상 수량은 도착 시 실제 수량과 다를 수 있어요.',
                         style: context.type.bodySmall,
                       ),
-                      if (oneHour?.predictedAvailableCount == 0) ...[
+                      if (oneHour?.predictedAvailableCount == 0 &&
+                          oneHour?.isStale != true) ...[
                         const SizedBox(height: 24),
                         Panel(
                           color: context.bike.warningSurface,

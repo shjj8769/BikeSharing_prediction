@@ -20,13 +20,12 @@ import hmac
 import os
 import secrets
 import sys
-from pathlib import Path
 
 import pandas as pd
 import pymysql
-from dotenv import load_dotenv
+from api_settings import load_settings
 
-load_dotenv(Path(__file__).resolve().parent / '.env')
+load_settings()
 예측칸 = (1, 2, 3, 4)                                   # 몇 시간 뒤 예측을 저장할지
 
 
