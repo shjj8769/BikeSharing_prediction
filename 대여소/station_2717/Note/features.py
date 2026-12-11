@@ -1,5 +1,5 @@
 # 작성일 2026 - 12 - 10
-# 작성자 - Codex
+# 작성자 - 양태건
 """direct48.Data.features와 동일한 43개 계산식. 운영 이력은 실제 최초 수집 시각도 확인합니다."""
 import json
 import numpy as np

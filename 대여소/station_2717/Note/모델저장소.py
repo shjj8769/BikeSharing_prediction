@@ -1,3 +1,5 @@
+# 작성일 2026 - 12 - 10
+# 작성자 - 양태건
 """2717 저장된 직접48시간 모델 추론. 학습이나 API 호출을 수행하지 않습니다."""
 from pathlib import Path
 import json
