@@ -1,0 +1,14 @@
+﻿file,purpose,rows,columns,source,sha256,exported_at
+stations.csv,지도 및 대여소 기본정보,1,7,live_collection/normalized/bikeList_*.json,9a1426429376b7402dd9e87f5f07265efa287cc266bfa2a9a12728ad9005542b,2026-12-10T19:16:04.255463+09:00
+forecast_48h.csv,앱의 예측 목록/그래프/실제값 대조,48,19,Output/bikes_final/2717/직접48시간_개선비교/direct48-20261209T210732/변경전후_실제재고_비교.csv,ffb401df723a43c7475da1d9d6a78b686ca7a2b706a13b45fb53b3d68f69e9f3,2026-12-10T19:16:04.255463+09:00
+history_hourly.csv,시간별 실제재고 및 대여/반납 이력 차트,26472,10,Output/bikes_final/2717/hourly_features_targets.csv,e1763bfafe0fa0b070c85228ffabbeebf9a7ce8b986a888cce4d5532d6dfdcc8,2026-12-10T19:16:04.255463+09:00
+bikes_train.csv,기존 12개 입력의 정규화 전 참고 자료와 같은 시각 재고 정답,16260,15,Output/bike_end/2717/데이터/bike_end_데이터및타깃.joblib,b625911f9d8e3077122ae0b16b198cb44e7092e434a6bba0d8ab4b6ff0f2c0c0,2026-12-10T19:16:04.255463+09:00
+bikes_valid.csv,기존 12개 입력의 정규화 전 참고 자료와 같은 시각 재고 정답,8706,15,Output/bike_end/2717/데이터/bike_end_데이터및타깃.joblib,31cfd1af1988609820a9b6bbecf860a543efe7a53e68ec9c0a05fb52e07a9522,2026-12-10T19:16:04.255463+09:00
+bikes_test.csv,기존 12개 입력의 정규화 전 참고 자료와 같은 시각 재고 정답,168,15,Output/bike_end/2717/데이터/bike_end_데이터및타깃.joblib,3995ae11f40d1c25f4648f1bd9d8a15b8b7898fe0e2523f95a1d58418b01f94f,2026-12-10T19:16:04.255463+09:00
+model_inputs_48h.csv,현재 저장된 48시간 예측 원점의 모델 입력 스냅샷. 새 시각용 입력은 아님,48,46,Note/bikes_final_system/direct48.py:Data.features,3408a481714e4b3b379e2766e6dcd918b8c4492d1f1a4884b11f809411dd77b8,2026-12-10T19:16:04.255463+09:00
+models.csv,144개 모델의 종류/보정/버전/백엔드 파일 위치,144,11,Output/bikes_final/2717/직접48시간_개선비교/direct48-20261209T210732/models,97051543428bb8c533502f9a34cbc6c84863a61df8c2ceef6a8ad76a20a62a28,2026-12-10T19:16:04.255463+09:00
+forecast_strategies.csv,시간별 최종 재고 구성과 기본 모델,48,13,Output/bikes_final/2717/직접48시간_개선비교/direct48-20261209T210732/시간별_선택.csv,cb09ecb13d8d70e66dc03cc71c252e36a036fa8d2b02565895a1dd8765181abe,2026-12-10T19:16:04.255463+09:00
+validation_scores.csv,선택된 3개 타깃 모델의 1~48시간 2025 검증 점수,144,12,Output/bikes_final/2717/직접48시간_개선비교/direct48-20261209T210732/검증_전체후보.csv,2a31e002fcfffc8de9db06cd8e93b45f0c3918f6e78359ca77564aea31f1e804,2026-12-10T19:16:04.255463+09:00
+validation_inventory_details.csv,2025 재고 검증 개별 실제값/예측값/잔차,17424,9,Output/bikes_final/2717/직접48시간_개선비교/direct48-20261209T210732/2025_48시간_고정원점_검증.csv,e9e41a273804b9c32096cca5f1849ee89c197753ef7735a6986f902de818cebc,2026-12-10T19:16:04.255463+09:00
+inventory_score_summary.csv,최종 재고 모델 종합 점수. 정밀 예측값 기준,2,9,validation_inventory_details.csv / forecast_48h.csv,8c24d85a853b0254fc2f77e5418158443472ebda54bea9bff471a1e192f7eee9,2026-12-10T19:16:04.255463+09:00
+columns.csv,모든 데이터 파일의 컬럼 설명/타입/현재 결측 여부,181,5,CSV 스키마,3ff9c62ec3e6f813956cf3c4d51c9f497c71f2dc1ed0581df10e902e05eadd1d,2026-12-10T19:16:04.255463+09:00
