@@ -1,0 +1,7 @@
+observations.sqlite3*
+collector.log
+collector.err
+latest_forecast.csv
+matured_scores.csv
+weather_correlations.csv
+rolling_7days_48h.csv
