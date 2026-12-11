@@ -47,6 +47,7 @@ async def lifespan(app: FastAPI):
     try:
         if os.getenv("AUTO_UPDATE", "1") != "0":
             updates.append(station_2728_update())
+            updates.append(station_2733_update())
             updates.append(station_1152_update())
             updates.append(station_5052_update())
             updates.append(station_2733_update())
@@ -65,6 +66,7 @@ async def lifespan(app: FastAPI):
                 process.kill()
                 process.wait()
 
+    # 수정일 2026 - 12 - 11 / 수정자 - 남궁인성 (중복 yield·갱신 시작 제거, 위 수명주기로 통합)
 
 
 app = FastAPI(
