@@ -1,3 +1,5 @@
 대여소/station_5052/뉴따릉이_2023학습_2026_1차잔차보정.joblib filter=lfs diff=lfs merge=lfs -text
 대여소/station_2701/model.joblib filter=lfs diff=lfs merge=lfs -text
 대여소/station_5096/model.joblib filter=lfs diff=lfs merge=lfs -text
+Data/2728/2728_모델저장소.joblib filter=lfs diff=lfs merge=lfs -text
+Data/2733/2733_모델저장소.joblib filter=lfs diff=lfs merge=lfs -text
