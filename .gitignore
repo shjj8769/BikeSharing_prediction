@@ -514,7 +514,7 @@ fabric.properties
 !/gradle/wrapper/gradle-wrapper.jar
 
 # End of https://www.toptal.com/developers/gitignore/api/flutter,macos,dart,windows,python,jupyternotebooks,visualstudiocode,android,androidstudio
-*.joblib
+# *.joblib
 Data/**/서울특별시 공공자전거 대여이력 정보_*/
 # 수정일 2026 - 12 - 10 / 수정자 - 신현진 (대여 확장 실험 파일은 올리지 않음)
 Data/2728/대여_2728_전체_2023-2025.csv
