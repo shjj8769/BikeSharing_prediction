@@ -6,9 +6,9 @@ import argparse
 import numpy as np
 import pandas as pd
 if __package__:
- from .모델저장소 import ModelStore,local
+ from .모델저장소 import ModelStore,local,MODEL_FILE
 else:
- from 모델저장소 import ModelStore,local
+ from 모델저장소 import ModelStore,local,MODEL_FILE
 
 FOLDER=Path(__file__).resolve().parents[3]/'Data'/'2717'
 
@@ -21,6 +21,6 @@ def 앱예측(지금=None,입력파일=None,저장소경로=None,저장소=None)
  return app
 
 def main():
- parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--origin');parser.add_argument('--inputs',type=Path,default=FOLDER/'model_inputs_48h.csv');parser.add_argument('--models',type=Path,default=FOLDER/'2717_모델저장소.joblib');parser.add_argument('--out',type=Path,default=FOLDER/'2717_2026_48시간예측.csv');a=parser.parse_args()
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--origin');parser.add_argument('--inputs',type=Path,default=FOLDER/'model_inputs_48h.csv');parser.add_argument('--models',type=Path,default=MODEL_FILE);parser.add_argument('--out',type=Path,default=FOLDER/'2717_2026_48시간예측.csv');a=parser.parse_args()
  result=앱예측(a.origin,a.inputs,a.models);a.out.parent.mkdir(parents=True,exist_ok=True);result.to_csv(a.out,index=False,encoding='utf-8-sig');print(f'저장: {a.out} / 기준 {result.기준시각.iloc[0]} / {len(result)}행')
 if __name__=='__main__':main()
