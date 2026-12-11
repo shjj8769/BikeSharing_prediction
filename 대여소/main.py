@@ -35,6 +35,10 @@ from station_2733 import start_update as station_2733_update      # noqa: E402  
 # 수정일 2026 - 12 - 10 / 수정자 - 남궁인성 (1152 라우터·갱신 연결)
 from station_1152 import router as station_1152_router            # noqa: E402  라우터 파일 최초 작업자 : 남궁인성
 from station_1152 import start_update as station_1152_update      # noqa: E402  실시간 갱신 최초 작업자 : 남궁인성
+from station_5052 import router as station_5052_router, start_update as station_5052_update
+# 수정일 2026 - 12 - 11 / 수정자 - 김병재 (5096 라우터·갱신 연결)
+from station_5096 import router as station_5096_router            # noqa: E402  라우터 파일 최초 작업자 : 김병재
+from station_5096 import start_update as station_5096_update      # noqa: E402  실시간 갱신 최초 작업자 : 김병재
 from station_5052 import router as station_5052_router, start_update as station_5052_update  # noqa: E402  라우터 및 실시간 갱신 최초 작업자 : 허재영
 
 
@@ -51,6 +55,8 @@ async def lifespan(app: FastAPI):
             updates.append(station_5052_update())
             if os.getenv("AUTO_UPDATE_2701", "1") != "0":
                 updates.append(station_2701_update())
+            if os.getenv("AUTO_UPDATE_5096", "1") != "0":           # 수정일 2026 - 12 - 11 / 수정자 - 김병재
+                updates.append(station_5096_update())
         if os.getenv("AUTO_UPDATE", "1") != "0" and os.getenv("AUTO_UPDATE_2717", "1") != "0":
             updates.append(station_2717_update())
         yield
@@ -121,6 +127,13 @@ app.include_router(station_1152_router, prefix="/1152", tags=["1152 마곡역 �
 #   - 48시간 예측 : /2733/prediction
 # 라우터 파일 최초 작업자 : 신현진 (station_2733/api.py)
 app.include_router(station_2733_router, prefix="/2733", tags=["2733 마곡13단지 정문 앞"])
+
+# 5096 LG사이언스파크 E14동 router: 현재 수량·최근 수량·48시간 예측을 /5096 하위 경로로 연결합니다.
+#   - 현재 수량   : /5096/now
+#   - 최근 수량   : /5096/history?hours=168
+#   - 48시간 예측 : /5096/prediction
+# 라우터 파일 최초 작업자 : 김병재 (station_5096/api.py)
+app.include_router(station_5096_router, prefix="/5096", tags=["5096 LG사이언스파크 E14동"])
 
 # 다른 대여소도 같은 방식으로 추가합니다. (station_<번호>/__init__.py 에서 router를 내보내기)
 #   위쪽 import 자리에:  from station_<번호> import router as station_<번호>_router   # 라우터 파일 최초 작업자 : 이름
