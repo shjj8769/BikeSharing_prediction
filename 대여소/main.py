@@ -40,6 +40,8 @@ from station_5052 import router as station_5052_router, start_update as station_
 from station_5096 import router as station_5096_router            # noqa: E402  라우터 파일 최초 작업자 : 김병재
 from station_5096 import start_update as station_5096_update      # noqa: E402  실시간 갱신 최초 작업자 : 김병재
 from station_5052 import router as station_5052_router, start_update as station_5052_update  # noqa: E402  라우터 및 실시간 갱신 최초 작업자 : 허재영
+# 수정일 2026 - 12 - 11 / 수정자 - 신현진 (관리자 로그인 router 연결)
+from manager import router as manager_router                      # noqa: E402  라우터 파일 최초 작업자 : 신현진
 
 
 # 서버가 켜지면 대여소마다 실시간 갱신(수량 → 날씨 → 예측, 매시간)을 별도 프로세스로 시작하고,
@@ -80,12 +82,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Flutter 앱(에뮬레이터·웹)에서 호출할 수 있게 허용합니다. 조회 전용이라 GET만 엽니다.
+# Flutter 앱(에뮬레이터·웹)에서 호출할 수 있게 허용합니다. 조회는 GET, 관리자 로그인만 POST입니다.
+# 수정일 2026 - 12 - 11 / 수정자 - 신현진 (관리자 로그인용 POST 허용)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_credentials=False,
-    allow_methods=["GET", "OPTIONS"],
+    allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
 )
 
@@ -134,6 +137,11 @@ app.include_router(station_2733_router, prefix="/2733", tags=["2733 마곡13단�
 #   - 48시간 예측 : /5096/prediction
 # 라우터 파일 최초 작업자 : 김병재 (station_5096/api.py)
 app.include_router(station_5096_router, prefix="/5096", tags=["5096 LG사이언스파크 E14동"])
+
+# 관리자 로그인 router: DB `관리자` 테이블과 아이디·비밀번호를 비교합니다.
+#   - 로그인 : POST /manager/login  {"id": "...", "password": "..."}
+# 라우터 파일 최초 작업자 : 신현진 (manager.py)
+app.include_router(manager_router, prefix="/manager", tags=["관리자"])
 
 # 다른 대여소도 같은 방식으로 추가합니다. (station_<번호>/__init__.py 에서 router를 내보내기)
 #   위쪽 import 자리에:  from station_<번호> import router as station_<번호>_router   # 라우터 파일 최초 작업자 : 이름
