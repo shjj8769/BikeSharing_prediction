@@ -14,7 +14,7 @@ from .update import start_update
 
 router = APIRouter()
 STATION = 2701
-RUNTIME = Path(__file__).resolve().parent.parent / "Data" / "2701_hourly_runtime"
+RUNTIME = Path(__file__).resolve().parents[2] / "Data" / "2701"
 MODEL_NAME = "2701 운영 모델"
 
 

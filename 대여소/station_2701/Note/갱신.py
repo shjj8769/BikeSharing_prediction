@@ -13,7 +13,7 @@ import time
 
 import pandas as pd
 
-RUNTIME = Path(__file__).resolve().parents[2] / "Data" / "2701_hourly_runtime"
+RUNTIME = Path(__file__).resolve().parents[3] / "Data" / "2701"
 sys.path.insert(0, str(RUNTIME))
 import collect
 from replay_7days import archived_stock, seoul_key

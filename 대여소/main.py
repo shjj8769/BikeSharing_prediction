@@ -15,7 +15,6 @@
 import os
 import subprocess
 import sys
-import subprocess
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -25,6 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 # `python main.py`로 실행해도 대여소 폴더의 station_<번호> 폴더를 불러올 수 있게 import 경로에 넣습니다.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from station_2701 import router as station_2701_router, start_update as station_2701_update
 from station_2717 import start_update as station_2717_update     # noqa: E402
 from station_2717 import router as station_2717_router            # noqa: E402
 from station_2728 import router as station_2728_router            # noqa: E402  라우터 파일 최초 작업자 : 신현진
@@ -47,6 +47,9 @@ async def lifespan(app: FastAPI):
             updates.append(station_2728_update())
             updates.append(station_1152_update())
             updates.append(station_5052_update())
+            updates.append(station_2733_update())
+            if os.getenv("AUTO_UPDATE_2701", "1") != "0":
+                updates.append(station_2701_update())
         if os.getenv("AUTO_UPDATE", "1") != "0" and os.getenv("AUTO_UPDATE_2717", "1") != "0":
             updates.append(station_2717_update())
         yield
@@ -60,14 +63,6 @@ async def lifespan(app: FastAPI):
                 process.kill()
                 process.wait()
 
-    if os.getenv("AUTO_UPDATE", "1") != "0":
-        updates.append(station_2728_update())        # 다른 대여소도 갱신이 있으면 여기에 추가
-        updates.append(station_2733_update())
-        updates.append(station_1152_update())
-        updates.append(station_5052_update())
-    yield
-    for p in updates:
-        p.terminate()
 
 
 app = FastAPI(
@@ -99,6 +94,7 @@ def health() -> dict[str, str]:
 #   - 최근 수량   : /2728/history?hours=168
 #   - 48시간 예측 : /2728/prediction
 # 라우터 파일 최초 작업자 : 신현진 (station_2728/api.py)
+app.include_router(station_2701_router, prefix="/2701", tags=["2701 마곡나루역 5번 출구 뒤편"])
 app.include_router(station_2717_router, prefix="/2717", tags=["2717 LG유플러스 마곡사옥"])
 app.include_router(station_2728_router, prefix="/2728", tags=["2728 마곡나루역 3번 출구"])
 app.include_router(station_5052_router, prefix="/5052", tags=["5052 마곡역 7번 출구"])
