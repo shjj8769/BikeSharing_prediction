@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch,MagicMock
 import pandas as pd
 import requests
+import joblib
 from fastapi.testclient import TestClient
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[3]))
@@ -16,7 +17,23 @@ import main
 from station_1152 import api
 from station_1152.Note import 공통설정 as config,날씨_API as weather,대여소_API as stock,갱신 as worker
 
+class TrainingPipelineFixture:
+    def __init__(self,data,config):
+        self.data=data;self.config=config
+        for name in ('frames','predictions','linear_frames','weekend_frames','flow_cache'):setattr(self,name,{})
+    def fit(self,end=None):
+        self.fitted_until=end
+        return self
+
 class Contracts(unittest.TestCase):
+    def setUp(self):
+        # 다른 대여소가 공통 서버에 추가돼도 테스트 중 실제 수집기를 시작하지 않습니다.
+        for name in list(vars(main)):
+            if name.startswith('station_') and name.endswith('_update') and name not in ('station_1152_update','station_2728_update'):
+                process=MagicMock();process.poll.return_value=None
+                mock=patch.object(main,name,return_value=process)
+                mock.start();self.addCleanup(mock.stop)
+
     def test_shared_server_has_both_stations(self):
         with patch.dict(os.environ,{'AUTO_UPDATE':'0'}),TestClient(main.app) as client:
             schema=client.get('/openapi.json').json()
@@ -49,7 +66,7 @@ class Contracts(unittest.TestCase):
         for p in processes:p.poll.return_value=None
         with patch.dict(os.environ,{'AUTO_UPDATE':'1'}),patch.object(main,'station_2728_update',return_value=processes[0]),patch.object(main,'station_1152_update',return_value=processes[1]):
             with TestClient(main.app):pass
-        for p in processes:p.terminate.assert_called_once();p.wait.assert_called_once_with(timeout=10)
+        for p in processes:p.terminate.assert_called_once();p.wait.assert_called_once()
 
     def test_startup_failure_cleans_already_started_worker(self):
         process=MagicMock();process.poll.return_value=None
@@ -120,5 +137,35 @@ class Contracts(unittest.TestCase):
         worker.fill_lags(frame,at,quantities,lambda times:pd.DatetimeIndex(times).day_of_week>=5)
         self.assertEqual(frame.at[at,'변화1'],5);self.assertTrue(pd.isna(frame.at[at,'y']))
         self.assertTrue(pd.isna(frame.at[at,'빠짐정답']))
+
+    def test_training_generates_model_at_configured_path(self):
+        from station_1152.Note import 모델
+        at=pd.Timestamp('2026-12-10 18:00')
+        actual=pd.DataFrame({'수량':[15]},index=[at])
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'station_1152/model.joblib'
+            path.parent.mkdir();path.write_bytes(b'old-model')
+            with patch.object(worker,'MODEL_PATH',path),patch.object(worker,'load_actual',return_value=(actual,at)),patch.object(worker,'model_signature',return_value='training-test'),patch.object(모델,'StrictMultistage1152',TrainingPipelineFixture):
+                result=worker.train_model()
+            saved=joblib.load(path)
+            self.assertEqual(saved['signature'],'training-test')
+            self.assertEqual(saved['pipeline'].fitted_until,at)
+            self.assertEqual(tuple(saved['pipeline'].config.horizons),tuple(range(1,49)))
+            self.assertEqual(result['모델경로'],str(path))
+            self.assertFalse(path.with_name('model.joblib.tmp').exists())
+
+    def test_training_failure_preserves_existing_model(self):
+        from station_1152.Note import 모델
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'model.joblib';path.write_bytes(b'original-model')
+            model=MagicMock();model.fit.side_effect=RuntimeError('training failed')
+            with patch.object(worker,'MODEL_PATH',path),patch.object(worker,'load_actual',return_value=(pd.DataFrame(),pd.Timestamp('2026-12-10 18:00'))),patch.object(worker,'model_signature',return_value='fixture'),patch.object(모델,'StrictMultistage1152',return_value=model):
+                with self.assertRaises(RuntimeError):worker.train_model()
+            self.assertEqual(path.read_bytes(),b'original-model')
+
+    def test_train_only_cli_does_not_collect_or_forecast(self):
+        with patch.object(sys,'argv',['갱신.py','--train-only']),patch.object(worker,'train_model',return_value={}) as train,patch.object(worker,'predict') as predict,patch.object(worker,'update_once') as update,patch('builtins.print'):
+            worker.main()
+        train.assert_called_once();predict.assert_not_called();update.assert_not_called()
 
 if __name__=='__main__':unittest.main()

@@ -7,7 +7,7 @@ import json
 import time
 import joblib
 import pandas as pd
-from .공통설정 import DATA,now,local_time,save_csv,APIError
+from .공통설정 import DATA,MODEL_PATH,now,local_time,save_csv,APIError
 from .대여소_API import 현재수량받기,과거수량받기,수량저장
 from .날씨_API import 관측받기,예보받기,날씨저장
 
@@ -60,15 +60,38 @@ def fill_lags(frame,at,quantities,is_rest):
     updates['수량_같은종류']=samples.loc[is_rest(samples.index)==is_rest([target])[0]].mean()
     for key,value_ in updates.items():frame.loc[at,key]=value_
 
-def predict():
-    from .모델 import StrictMultistage1152,MultiConfig,load_project_data,load_project_forecast
+def load_actual():
+    from .모델 import load_project_data
     actual=load_project_data();observed=actual.loc[actual.index<=now().floor('h'),'수량'].dropna()
     if observed.empty:raise APIError('예측 기준시각의 실제 정시 재고가 없습니다.')
     at=observed.index.max();actual=actual.loc[:at].copy()
+    return actual,at
+
+# 수정일 2026 - 12 - 11 / 수정자 - 남궁인성 (학습·예측의 저장 경로를 MODEL_PATH로 통합)
+def save_model(pipeline,signature):
+    for name in ('frames','predictions','linear_frames','weekend_frames','flow_cache'):getattr(pipeline,name).clear()
+    MODEL_PATH.parent.mkdir(parents=True,exist_ok=True)
+    temporary=MODEL_PATH.with_name(MODEL_PATH.name+'.tmp')
+    joblib.dump({'project_format':1,'signature':signature,'pipeline':pipeline},temporary,compress=3)
+    temporary.replace(MODEL_PATH)
+    return MODEL_PATH
+
+def train_model():
+    """저장된 모델을 재사용하지 않고 학습 원천으로 모델을 새로 생성합니다."""
+    from .모델 import StrictMultistage1152,MultiConfig
+    actual,at=load_actual();signature=model_signature()
+    pipeline=StrictMultistage1152(actual,MultiConfig())
+    pipeline.fit(end=at)
+    path=save_model(pipeline,signature)
+    return {'기준시각':str(at),'모델경로':str(path),'예측간격수':len(pipeline.config.horizons)}
+
+def predict():
+    from .모델 import StrictMultistage1152,MultiConfig,load_project_forecast
+    actual,at=load_actual()
     quantities=actual['수량'].copy();recent=quantities.loc[at-pd.Timedelta(hours=167):at]
     filled=recent.interpolate(method='time',limit_area='inside')
     interpolated=int((recent.isna()&filled.notna()).sum());quantities.loc[filled.index]=filled
-    cache=DATA/'1152_모델저장소.joblib';signature=model_signature()
+    cache=MODEL_PATH;signature=model_signature()
     try:saved=joblib.load(cache) if cache.exists() else None
     except Exception:saved=None
     legacy=(isinstance(saved,dict) and 'project_format' not in saved and
@@ -87,10 +110,7 @@ def predict():
     result['발행시각']=now();result['보간입력시간수']=interpolated
     result['모델버전']=signature
     save_csv(result,DATA/'1152_48시간예측.csv')
-    for name in ('frames','predictions','linear_frames','weekend_frames','flow_cache'):getattr(pipeline,name).clear()
-    temporary=cache.with_name(cache.name+'.tmp')
-    joblib.dump({'project_format':1,'signature':signature,'pipeline':pipeline},temporary,compress=3)
-    temporary.replace(cache)
+    save_model(pipeline,signature)
     return {'기준시각':str(at),'예측행수':len(result),'모델재사용':reused,'보간입력시간수':interpolated}
 
 def status(report):
@@ -113,9 +133,13 @@ def update_once():
     return report
 
 def main():
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--once',action='store_true')
-    parser.add_argument('--predict-only',action='store_true',help='외부 API 없이 저장 데이터로만 예측')
+    parser=argparse.ArgumentParser(description=__doc__)
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--once',action='store_true')
+    mode.add_argument('--predict-only',action='store_true',help='외부 API 없이 저장 데이터로만 예측')
+    mode.add_argument('--train-only',action='store_true',help='기존 모델을 재사용하지 않고 학습하여 station_1152/model.joblib에 저장')
     args=parser.parse_args()
+    if args.train_only:print(train_model(),flush=True);return
     if args.predict_only:print(predict(),flush=True);return
     while True:
         update_once()
